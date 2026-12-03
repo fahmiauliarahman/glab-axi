@@ -20,7 +20,7 @@ glab-axi requires the [`glab`](https://gitlab.com/gitlab-org/cli) CLI installed 
 
 ## When to use
 
-Use glab-axi whenever a task touches GitLab: listing, filing, or editing issues; viewing, creating, reviewing, or merging merge requests; inspecting CI/CD pipelines and job status; cutting releases; managing repositories, projects, or labels; searching issues, merge requests, repositories, or code; or calling the GitLab API directly.
+Use glab-axi whenever a task touches GitLab: listing, filing, or editing issues; viewing, creating, reviewing, or merging merge requests; inspecting CI/CD pipelines and job status; cutting releases; managing repositories, projects, or labels; searching issues, merge requests, or repositories; or calling the GitLab API directly.
 
 ## Workflow
 

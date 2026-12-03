@@ -15,10 +15,10 @@ import {
 import { formatCountLine } from "../format.js";
 
 export const SEARCH_HELP = `usage: glab-axi search <type> --search <query> [flags]
-types[4]:
-  repos, issues, mrs, code
+types[3]:
+  repos, issues, mrs
 flags{common}:
-  --search <query> (required), --order-by <created_at|updated_at>, --sort <asc|desc>
+  --search <query> (required)
 examples:
   glab-axi search repos --search "cli tool"
   glab-axi search issues --search "login bug"
@@ -119,6 +119,20 @@ export async function searchCommand(
   const sub = args[0];
 
   if (sub === "--help" || sub === undefined) return SEARCH_HELP;
+  if (
+    args.some(
+      (arg) =>
+        arg === "--sort" ||
+        arg.startsWith("--sort=") ||
+        arg === "--order-by" ||
+        arg.startsWith("--order-by="),
+    )
+  ) {
+    throw new AxiError(
+      "--sort and --order-by are not supported",
+      "VALIDATION_ERROR",
+    );
+  }
 
   switch (sub) {
     case "repos":
@@ -129,7 +143,7 @@ export async function searchCommand(
       return searchMrs(args, ctx);
     default:
       return renderError(`Unknown search type: ${sub}`, "VALIDATION_ERROR", [
-        "Available types: repos, issues, mrs, code",
+        "Available types: repos, issues, mrs",
       ]);
   }
 }

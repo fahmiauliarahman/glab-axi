@@ -47,6 +47,18 @@ describe("searchCommand", () => {
     );
   });
 
+  it("only advertises implemented search types and flags", () => {
+    expect(SEARCH_HELP).toContain("repos, issues, mrs");
+    expect(SEARCH_HELP).not.toMatch(/\bcode\b|--order-by|--sort/);
+  });
+
+  it("rejects unsupported sort flags instead of silently ignoring them", async () => {
+    await expect(
+      searchCommand(["repos", "--search", "cli", "--sort", "asc"]),
+    ).rejects.toThrow("--sort and --order-by are not supported");
+    expect(glabJson).not.toHaveBeenCalled();
+  });
+
   it("rejects unknown subcommands", async () => {
     await expect(searchCommand(["unknown"])).resolves.toContain(
       'error: "Unknown search type',
