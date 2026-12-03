@@ -59,18 +59,19 @@ glab-axi ci list                  # list pipelines
 glab-axi ci get                   # get pipeline details
 glab-axi ci status                # pipeline/job status summary
 glab-axi ci trace                 # job log output
+glab-axi ci lint                  # validate .gitlab-ci.yml
 glab-axi release list             # list releases
 glab-axi repo list -R group       # list repos in a group
 glab-axi label list               # list labels
 glab-axi project search "query"   # search projects
-glab-axi search repos "query"     # search repositories
+glab-axi search repos --search "query"   # search repositories
 glab-axi api projects/1/topics    # raw GitLab API access
 glab-axi setup hooks              # install agent session hooks
 ```
 
 For multi-line issue, MR, comment, or release note text, write Markdown to a UTF-8 file and pass `--body-file <path>` anywhere `--body` is accepted.
 
-`glab-axi ci` manages pipelines and jobs: `ci list`, `ci get`, `ci status`, `ci create`, `ci run` (retry), `ci run-trig`, and `ci trace`.
+`glab-axi ci` manages pipelines and jobs: `ci list`, `ci get`, `ci status`, `ci create`, `ci run` (retry), `ci run-trig`, and `ci trace`; `ci lint` validates CI YAML (optionally with `--dry-run --ref <branch>`).
 `pr` and `mr` are interchangeable aliases, as are `pipeline`/`workflow` for `ci` and `run` for `ci`.
 
 ### Commands
@@ -79,12 +80,12 @@ For multi-line issue, MR, comment, or release note text, write Markdown to a UTF
 | --------- | ------------------------------------------------------------------ |
 | `issue`   | Issues — list, view, create, update, close, delete, reopen, open, comment, subscribe, unsubscribe |
 | `mr`/`pr` | Merge requests — list, view, create, merge                         |
-| `ci`/`pipeline`/`workflow`/`run` | CI/CD pipelines — list, get, status, create, run, trace |
+| `ci`/`pipeline`/`workflow`/`run` | CI/CD pipelines — list, get, status, create, run, trace, lint |
 | `release` | Releases — list, view, create                                      |
 | `repo`    | Repositories — list, view, create, search                          |
 | `project` | Projects — view, search, find, lookup                              |
-| `label`   | Labels — list, create                                              |
-| `search`  | Search issues, MRs, repos, code                                    |
+| `label`   | Labels — list, create, edit, delete                                |
+| `search`  | Search issues, MRs, repos                                          |
 | `api`     | Raw GitLab API access                                              |
 | `setup`   | Install agent session hooks                                        |
 | `update`  | Built-in self-update command inherited from `axi-sdk-js`           |

@@ -1,13 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { glabExec, glabJson } = vi.hoisted(() => ({
+const { glabExec, glabJson, glabRaw } = vi.hoisted(() => ({
   glabExec: vi.fn(),
   glabJson: vi.fn(),
+  glabRaw: vi.fn(),
 }));
 
 vi.mock("../src/glab.js", () => ({
   glabExec,
   glabJson,
+  glabRaw,
 }));
 
 import { ciCommand, CI_HELP } from "../src/commands/ci.js";
@@ -155,6 +157,48 @@ describe("ciCommand", () => {
       ["ci", "trace", "224356863"],
       expect.objectContaining({ nwo: "group/project" }),
     );
+  });
+
+  it("passes through native lint output and forwards file and flags", async () => {
+    const stdout = "Validating...\n✓ CI/CD YAML is valid!\n";
+    glabRaw.mockResolvedValueOnce({ stdout, stderr: "", exitCode: 0 });
+    const ctx = {
+      owner: "group",
+      name: "project",
+      nwo: "group/project",
+      source: "flag" as const,
+    };
+
+    await expect(
+      ciCommand(
+        ["lint", "ci.yml", "--dry-run", "--ref", "main", "--include-jobs"],
+        ctx,
+      ),
+    ).resolves.toBe(stdout.trimEnd());
+    expect(glabRaw).toHaveBeenCalledWith(
+      ["ci", "lint", "ci.yml", "--dry-run", "--ref", "main", "--include-jobs"],
+      ctx,
+    );
+  });
+
+  it("preserves native invalid YAML diagnostics with validation failure", async () => {
+    const stdout =
+      "Validating...\n.gitlab-ci.yml is invalid.\n1 jobs:test config contains unknown keys: foobar\n";
+    glabRaw.mockResolvedValueOnce({ stdout, stderr: "", exitCode: 1 });
+
+    await expect(ciCommand(["lint"])).rejects.toMatchObject({
+      code: "VALIDATION_ERROR",
+      message: stdout.trimEnd(),
+    });
+  });
+
+  it("does not hide non-lint failures as invalid YAML", async () => {
+    glabRaw.mockResolvedValueOnce({
+      stdout: "",
+      stderr: "permission denied",
+      exitCode: 1,
+    });
+    await expect(ciCommand(["lint"])).rejects.toThrow("permission denied");
   });
 
   it("rejects unknown subcommands", async () => {
