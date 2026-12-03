@@ -20,7 +20,7 @@ subcommands[4]:
 flags{create}:
   --name <name> (required), --color <hex> (required), --description <text>
 flags{edit}:
-  --name <name> (required), --new-name <name>, --color <hex>, --description <text>
+  --name <name> or --label-id <id> (required), --new-name <name> or --color <hex> (required), --description <text>
 flags{delete}:
   --name <name> (required)
 examples:
@@ -30,6 +30,7 @@ examples:
   glab-axi label delete --name bug`;
 
 const listSchema: FieldDef[] = [
+  field("id"),
   field("name"),
   field("color"),
   field("description"),
@@ -63,7 +64,7 @@ async function createLabel(args: string[], ctx?: RepoContext): Promise<string> {
   if (!color) throw new AxiError("--color is required", "VALIDATION_ERROR");
   const description = getFlag(args, "--description");
 
-  const glabArgs = ["label", "create", name, "--color", color];
+  const glabArgs = ["label", "create", "--name", name, "--color", color];
   if (description) glabArgs.push("--description", description);
 
   await glabExec(glabArgs, ctx);
@@ -82,24 +83,67 @@ async function createLabel(args: string[], ctx?: RepoContext): Promise<string> {
 async function editLabel(args: string[], ctx?: RepoContext): Promise<string> {
   if (args.includes("--help") || args.includes("-h")) return LABEL_HELP;
   const name = getFlag(args, "--name");
-  if (!name) throw new AxiError("--name is required", "VALIDATION_ERROR");
+  const idArg = getFlag(args, "--label-id");
+  if ((!name && !idArg) || (name && idArg)) {
+    throw new AxiError(
+      "Specify either --name or --label-id",
+      "VALIDATION_ERROR",
+    );
+  }
 
-  const glabArgs = ["label", "edit", name];
   const newName = getFlag(args, "--new-name");
-  if (newName) glabArgs.push("--new-name", newName);
   const color = getFlag(args, "--color");
+  if (!newName && !color) {
+    throw new AxiError("--new-name or --color is required", "VALIDATION_ERROR");
+  }
+
+  let id = idArg;
+  if (id && !/^[1-9]\d*$/.test(id)) {
+    throw new AxiError(
+      "--label-id must be a positive integer",
+      "VALIDATION_ERROR",
+    );
+  }
+  if (name) {
+    const perPage = 100;
+    for (let page = 1; ; page++) {
+      const labels = await glabJson<{ id: number; name: string }[]>(
+        [
+          "label",
+          "list",
+          "--output",
+          "json",
+          "--per-page",
+          String(perPage),
+          "--page",
+          String(page),
+        ],
+        ctx,
+      );
+      const match = labels.find((label) => label.name === name);
+      if (match) {
+        id = String(match.id);
+        break;
+      }
+      if (labels.length < perPage) {
+        throw new AxiError(`Label not found: ${name}`, "NOT_FOUND");
+      }
+    }
+  }
+
+  const glabArgs = ["label", "edit", "--label-id", id!];
+  if (newName) glabArgs.push("--new-name", newName);
   if (color) glabArgs.push("--color", color);
   const description = getFlag(args, "--description");
-  if (description) glabArgs.push("--description", description);
+  if (description !== undefined) glabArgs.push("--description", description);
 
-  if (glabArgs.length > 3) {
-    await glabExec(glabArgs, ctx);
-  }
+  await glabExec(glabArgs, ctx);
 
   const help = getSuggestions({ domain: "label", action: "edit", repo: ctx });
   return renderOutput([
-    renderDetail("label", { name, status: "edited" }, [
+    renderDetail("label", { name: newName ?? name, id, status: "edited" }, [
       field("name"),
+      field("id"),
       field("status"),
     ]),
     renderHelp(help),
@@ -110,7 +154,7 @@ async function deleteLabel(args: string[], ctx?: RepoContext): Promise<string> {
   const name = getFlag(args, "--name");
   if (!name) throw new AxiError("--name is required", "VALIDATION_ERROR");
 
-  await glabExec(["label", "delete", name, "--yes"], ctx);
+  await glabExec(["label", "delete", name], ctx);
 
   return renderOutput([
     renderDetail("label", { name, status: "deleted" }, [
