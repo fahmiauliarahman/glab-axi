@@ -42,8 +42,13 @@ metadata:
 
 ${DESCRIPTION}
 
-You do not need glab-axi installed globally - invoke it with \`npx -y glab-axi <command>\`.
-If glab-axi output shows a follow-up command starting with \`glab-axi\`, run it as \`npx -y glab-axi ...\` instead.
+Install this project from GitHub Releases (Node 20+ required):
+
+\`\`\`sh
+npm install -g https://github.com/fahmiauliarahman/glab-axi/releases/latest/download/glab-axi.tgz
+\`\`\`
+
+The \`glab-axi\` package on npm belongs to another publisher. Do not run \`npx -y glab-axi\` or \`npm install -g glab-axi\`. Invoke the installed \`glab-axi <command>\` directly.
 
 glab-axi requires the [\`glab\`](https://gitlab.com/gitlab-org/cli) CLI installed and authenticated (\`glab auth login\`). If a command fails with an authentication error, ask the user to run \`glab auth login\` themselves.
 
@@ -53,9 +58,9 @@ Use glab-axi whenever a task touches GitLab: listing, filing, or editing issues;
 
 ## Workflow
 
-1. Run \`npx -y glab-axi\` with no arguments for a dashboard of the current repo - open issues, open merge requests, and suggested next commands.
+1. Run \`glab-axi\` with no arguments for a dashboard of the current repo - open issues, open merge requests, and suggested next commands.
 2. Drill in command-first: \`issue list\`, \`issue view <number>\`, \`mr view <number>\`, \`ci list\`, and so on.
-3. Target another repository by placing \`-R owner/name\`, \`-R=owner/name\`, \`--repo owner/name\`, or \`--repo=owner/name\` AFTER the command, e.g. \`npx -y glab-axi issue list --repo=owner/name\` - the flag is not accepted before the command.
+3. Target another repository by placing \`-R owner/name\`, \`-R=owner/name\`, \`--repo owner/name\`, or \`--repo=owner/name\` AFTER the command, e.g. \`glab-axi issue list --repo=owner/name\` - the flag is not accepted before the command.
 4. Debug CI with \`ci list\`, then \`ci get\`, \`ci status\`, or \`ci trace\` for pipeline and job logs.
 5. Use \`glab-axi setup hooks\` to install ambient context when you want repo state at session start.
 6. Every response ends with contextual next-step hints under \`help:\` - follow them.
@@ -66,11 +71,9 @@ Use glab-axi whenever a task touches GitLab: listing, filing, or editing issues;
 ${extractCommandsBlock()}
 \`\`\`
 
-Installed copies also inherit the SDK built-in \`update\` command.
-Run \`glab-axi update --check\` to compare the installed version with npm, or \`glab-axi update\` to upgrade.
-When using \`npx -y glab-axi\`, npx already resolves the package on demand.
+To update, install the latest GitHub release again with the command above. Do not run \`glab-axi update\`: it checks the unrelated npm package.
 
-Run \`npx -y glab-axi --help\` for global flags, or \`npx -y glab-axi <command> --help\` for per-command usage.
+Run \`glab-axi --help\` for global flags, or \`glab-axi <command> --help\` for per-command usage.
 
 ## Tips
 
@@ -78,6 +81,6 @@ Run \`npx -y glab-axi --help\` for global flags, or \`npx -y glab-axi <command> 
 - CI log output may be truncated; grep the saved tail or full log hint when present.
 - Mutations are idempotent and report what changed; re-running a failed mutation is safe.
 - For multi-line markdown bodies, comments, or release notes, write the text to a UTF-8 file and pass \`--body-file <path>\`; it works anywhere \`--body\` is accepted.
-- Use \`api\` for anything the dedicated commands do not cover, e.g. \`npx -y glab-axi api projects/{id}/topics\`.
+- Use \`api\` for anything the dedicated commands do not cover, e.g. \`glab-axi api projects/{id}/topics\`.
 `;
 }

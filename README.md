@@ -12,23 +12,17 @@ Built for autonomous agents that interact with GitLab via shell execution.
 
 ## Quick Start
 
-The `glab-axi` package on npm belongs to another publisher. Do not use `npx -y glab-axi` or `npm install -g glab-axi` to run this project.
-
-Install this repository from source instead (Node 20+, pnpm, and the [official `glab` CLI](https://gitlab.com/gitlab-org/cli) are required):
+The `glab-axi` name on npm belongs to another publisher. Install this project's archive from [GitHub Releases](https://github.com/fahmiauliarahman/glab-axi/releases/latest) instead. Node 20+ and the [official `glab` CLI](https://gitlab.com/gitlab-org/cli) are required:
 
 ```sh
-git clone https://github.com/fahmiauliarahman/glab-axi.git
-cd glab-axi
-pnpm install --frozen-lockfile
-pnpm run build
-npm install -g .
+npm install -g https://github.com/fahmiauliarahman/glab-axi/releases/latest/download/glab-axi.tgz
 glab auth login
 glab-axi --help
 ```
 
-`npm install -g .` installs the local checkout, not the package with the same name on npm. To run without a global install, use `node dist/bin/glab-axi.js` from the checkout, or its absolute path from another directory.
+This URL installs the latest GitHub release, not the package of the same name on npm. To update, run the same install command again. Do not use `npx -y glab-axi` or `npm install -g glab-axi`.
 
-Do not install the Agent Skill from this repository yet: its generated instructions currently invoke `npx -y glab-axi`, which resolves to the unrelated npm package.
+To install the bundled Agent Skill, download `skills/glab-axi/SKILL.md` from the same release tag. Release `glab-axi-v0.1.0` contains outdated Skill instructions; use only its CLI until the updated Skill is released.
 
 ## Usage
 
@@ -73,7 +67,7 @@ For multi-line issue, MR, comment, or release note text, write Markdown to a UTF
 | `api`     | Raw GitLab API access                                              |
 | `setup`   | Install agent session hooks                                        |
 
-The SDK exposes `glab-axi update`, but do not use it: it checks the npm package with the same name, not this repository. To update a source installation, pull the repository, rebuild, then run `npm install -g .` again.
+Do not run `glab-axi update`: it checks the unrelated npm package. Reinstall the latest GitHub release to update.
 
 ### Global flags
 

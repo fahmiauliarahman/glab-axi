@@ -25,9 +25,6 @@
     "LICENSE",
     "README.md"
   ],
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
     "build": "tsc",
     "build:skill": "tsx scripts/build-skill.ts",
@@ -36,8 +33,7 @@
     "dev": "tsx bin/glab-axi.ts",
     "lint": "eslint src test bin eslint.config.mjs",
     "format": "prettier --write \"src/**/*.{ts,js,mjs,cjs,json,md}\" \"test/**/*.ts\" \"bin/**/*.ts\" \"README.md\" \"package.json\" \"eslint.config.mjs\"",
-    "format:check": "prettier --check \"src/**/*.{ts,js,mjs,cjs,json,md}\" \"test/**/*.ts\" \"bin/**/*.ts\" \"README.md\" \"package.json\" \"eslint.config.mjs\"",
-    "prepublishOnly": "npm run build"
+    "format:check": "prettier --check \"src/**/*.{ts,js,mjs,cjs,json,md}\" \"test/**/*.ts\" \"bin/**/*.ts\" \"README.md\" \"package.json\" \"eslint.config.mjs\""
   },
   "license": "MIT",
   "engines": {

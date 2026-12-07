@@ -39,15 +39,17 @@ describe("createSkillMarkdown", () => {
     expect(HERMES_CATEGORY).toBe("devops");
   });
 
-  it("teaches npx invocation and gitlab auth", () => {
+  it("teaches installation from this project's release rather than npm", () => {
     const markdown = createSkillMarkdown();
-    expect(markdown).toContain("npx -y glab-axi");
+    expect(markdown).toContain("releases/latest/download/glab-axi.tgz");
+    expect(markdown).toContain("Do not run `npx -y glab-axi`");
     expect(markdown).toContain("glab auth login");
+    expect(markdown).toContain("`glab-axi issue list");
   });
 
-  it("documents update and setup hooks", () => {
+  it("documents release updates and setup hooks", () => {
     const markdown = createSkillMarkdown();
-    expect(markdown).toContain("glab-axi update --check");
+    expect(markdown).toContain("Do not run `glab-axi update`");
     expect(markdown).toContain("glab-axi setup hooks");
   });
 });
